@@ -1,0 +1,28 @@
+{
+  "name": "afterclay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "An agent skill that takes 3D scenes from grey clay to real, one coat at a time. three.js and Blender.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite site --port 5650 --strictPort",
+    "build": "vite build site --outDir ../dist --emptyOutDir",
+    "check": "node skills/afterclay/scripts/check.mjs",
+    "test": "node --test tests/afterclay.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource-variable/geist-mono": "^6.0.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6"
+  },
+  "homepage": "https://pleondev.github.io/afterclay/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pleondev/afterclay.git"
+  }
+}

@@ -1,0 +1,1 @@
+{ "name": "afterclay", "owner": { "name": "pleondev" }, "metadata": { "description": "Realistic 3D for AI agents" }, "plugins": [{ "name": "afterclay", "source": "./", "description": "Realistic 3D scenes in code, one layer at a time, from grey clay to real. three.js and Blender." }] }

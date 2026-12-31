@@ -1,0 +1,15 @@
+node_modules/
+dist/
+__pycache__/
+.venv/
+.env
+.env.*
+!.env.example
+*.log
+*.blend1
+.DS_Store
+Thumbs.db
+# local notes and test output
+/CLAUDE.md
+/.claude/
+/.afterclay/
