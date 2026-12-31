@@ -15,7 +15,7 @@ Median frame rates: 1600 × 900, integrated AMD Radeon 780M, Chrome, Windows 11,
 
 ## One request, step by step
 
-The teapot was made by following the skill from an empty folder, as a user would get it.
+The teapot was made by following the skill from an empty folder. The agent that did it had also written the skill, so expect a few more rounds on your side.
 
 1. **Request**: *a steaming clay teapot on an old table, for the top of my site.*
 2. **Choice**: a site, so three.js. Blender is not needed. The agent says so in one line.
