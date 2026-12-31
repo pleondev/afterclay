@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0 (2026-12-31)
+- New logo: a real 3D object, rendered in Blender by `site/brand/mark.py`.
+- The site scrolls at full speed: the forest is now a picture with depth, drawn as one rectangle, and the playable scenes run in a worker.
+- Soft changes between layers instead of hard seams. New light and dark button.
+- New advice in `references/web.md` for scenes on long pages.
+
 ## 1.0.0 (2026-12-31)
 First public version.
 - The seven layers: form, matter, light, reflection, air, motion, lens.

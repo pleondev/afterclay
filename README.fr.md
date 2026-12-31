@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/slices.jpg" alt="La même forêt en huit états, du réel à gauche au dessin à droite" width="100%"></p>
 
-<h1>Afterclay</h1>
+<h1><img src="site/public/icon-64.png" width="44" align="top" alt=""> Afterclay</h1>
 
 **Un skill qui apprend à votre agent IA à construire des scènes 3D qui ont l'air vraies.**
 Il part d'une argile grise et ajoute une couche à la fois. Gratuit et open source.

@@ -32,6 +32,11 @@ export function createWorld(stage) {
 | `makeRain(shared, …)` | Streaked drops that catch the lights you describe |
 | `acNoise, acFbm, acHash` | Noise, already available in every fragment shader |
 
+**A long page that scrolls.** Never draw a heavy live scene behind the text: people feel every late frame.
+- Photograph the scene once per state, with its depth, and draw that as one rectangle. Move the camera with a *blurred* depth map: a sharp one tears the edges.
+- Keep live scenes in sections of their own. Run them in a worker with `OffscreenCanvas`, start them when the scroll rests, stop them when they leave the screen. On phones, start on a tap.
+- Measure positions on resize, never while scrolling. Change one state into the next with one wide, soft wave. Hard seams and many fronts at once look like a bug.
+
 Heavy scene? `await stage.prepare(world)` compiles it in the background while a still picture is shown.
 
 Showing the layers: `stage.peel(p)` removes them one by one (0 all on, 7 drawing), `stage.slices()` shows all states side by side, `stage.setCoats(n)` switches them globally. In the address bar, with `testable()`: `?layers=0..7`, `?slices`.

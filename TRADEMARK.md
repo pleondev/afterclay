@@ -1,6 +1,6 @@
 # Name and logo
 
-The code is free under Apache 2.0. The name **Afterclay** and the logo (a sphere, half fired clay, half drawing) are not part of that licence.
+The code is free under Apache 2.0. The name **Afterclay** and the logo (nested shells of matte clay, opened around a white core) are not part of that licence.
 
 **You may**
 - say that your work was "made with Afterclay";

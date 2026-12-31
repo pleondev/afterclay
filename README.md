@@ -1,6 +1,6 @@
 <p align="center"><img src="docs/images/slices.jpg" alt="The same forest in eight states, from real on the left to drawing on the right" width="100%"></p>
 
-<h1>Afterclay</h1>
+<h1><img src="site/public/icon-64.png" width="44" align="top" alt=""> Afterclay</h1>
 
 **A skill that teaches your AI agent to build 3D scenes that look real.**
 It starts with grey clay and adds one layer at a time. Free and open source.
