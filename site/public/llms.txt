@@ -1,0 +1,20 @@
+# Afterclay
+
+> A free, open source skill (Apache 2.0) that teaches an AI agent to build realistic 3D scenes in code: live scenes with three.js for websites, apps and games, images and films with Blender Cycles. Every scene starts as grey clay and gets seven layers, one at a time, each one photographed and checked before the next.
+
+Install: `npx skills add pleondev/afterclay`
+
+The seven layers, always in this order: form, matter, light, reflection, air, motion, lens.
+
+- Works with agents that read the open SKILL.md format. Built and tested with Claude Code.
+- Blender is not needed for the web. It is needed for rendered images and films.
+- No downloaded models or textures: shapes, materials and light are written in code. A glTF model of your own can be used.
+- Good at rock, water, metal, plants, streets, objects. Faces, hands and fur are hard in pure code.
+
+## Links
+- [Website](https://pleondev.github.io/afterclay/): the seven layers and six playable scenes
+- [Site en français](https://pleondev.github.io/afterclay/fr/)
+- [Source code and README](https://github.com/pleondev/afterclay)
+- [Guide](https://github.com/pleondev/afterclay/blob/main/docs/guide.md)
+- [Examples: what to say, what comes back](https://github.com/pleondev/afterclay/blob/main/docs/examples.md)
+- [The skill itself](https://github.com/pleondev/afterclay/blob/main/skills/afterclay/SKILL.md)

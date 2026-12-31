@@ -2,8 +2,6 @@
    and becomes real one coat at a time.  Apache-2.0
    import { Stage, coat, N } from './afterclay.js'                                          */
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 
@@ -55,7 +53,8 @@ vec3 acClayShade(vec3 n,vec3 wp){ float d=length(wp-cameraPosition); float k=.20
   float f=acKeep(0); if(f<1.){                               // under the clay: the drawing. Slices of the volume, thin and even at any distance
     vec3 e=normalize(wp-cameraPosition); float s=exp2(floor(log2(max(d,1.)/7.)))*.25; vec3 q=wp/s, w=max(fwidth(q),1e-4); vec3 g=abs(fract(q-.5)-.5)/w; float far=1.-smoothstep(.25,.6,w.y); float l=(1.-smoothstep(.4,1.3,g.y))*far*step(.12,1.-abs(n.y)); float rim=smoothstep(.34,.10,abs(dot(n,e))); float r=max(l*.72,rim*.9)*exp(-d*.006); c=mix(mix(acBack,acInk,r),c,f); }
   return c/acExpo(); }
-vec3 acFinish(vec3 real,vec3 n,vec3 wp){ return mix(acClayShade(n,wp),acFog(real,wp),acReal()); }
+// One bad pixel (0/0, a negative power) becomes a black dot, and glow turns it into a black square. The clamp stops it here.
+vec3 acFinish(vec3 real,vec3 n,vec3 wp){ vec3 c=mix(acClayShade(n,wp),acFog(real,wp),acReal()); return min(max(c,vec3(0.)),vec3(90.)); }
 `;
 
 /** Give a MeshStandard/Physical material the coat system.
@@ -91,37 +90,51 @@ export function skyDome(shared, sky, uniforms = {}) {
 }
 
 const FINAL = {
-  uniforms: { tDiffuse: { value: null }, uLens: { value: 1 }, uExp: { value: 1 }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uCool: { value: new THREE.Vector3(1, 1, 1) }, uCut: { value: new THREE.Vector2(9, 9) }, uTilt: { value: 0 }, uBlank: { value: 0 }, uBack: { value: new THREE.Color() }, uSeam: { value: new Float32Array(7) }, uSeamC: { value: new THREE.Color(1, 1, 1) } },
+  uniforms: { tDiffuse: { value: null }, tGlow: { value: null }, uGlow: { value: 0 }, uGrain: { value: 0 }, uFringe: { value: 0 }, uLens: { value: 1 }, uExp: { value: 1 }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uCool: { value: new THREE.Vector3(1, 1, 1) }, uCut: { value: new THREE.Vector2(9, 9) }, uTilt: { value: 0 }, uBlank: { value: 0 }, uBack: { value: new THREE.Color() }, uSeam: { value: new Float32Array(7) }, uSeamC: { value: new THREE.Color(1, 1, 1) } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform float uLens,uExp,uT; uniform vec2 uRes; uniform vec3 uCool,uBack,uSeamC; uniform vec2 uCut; uniform float uTilt,uBlank,uSeam[7]; varying vec2 vUv;
+  fragmentShader: /* glsl */`uniform sampler2D tDiffuse,tGlow; uniform float uLens,uExp,uT,uGlow,uGrain,uFringe; uniform vec2 uRes; uniform vec3 uCool,uBack,uSeamC; uniform vec2 uCut; uniform float uTilt,uBlank,uSeam[7]; varying vec2 vUv;
   float uL;
   vec3 agx(vec3 c){ const mat3 a=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104);
     const mat3 b=mat3(1.19687900512017,-.0528968517574562,-.0529716355144438,-.0980208811401368,1.15190312990417,-.0980434501171241,-.0990297440797205,-.0989611768448433,1.15107367264116);
     c=a*max(c,1e-10); c=clamp((log2(c)+12.47393)/16.5,0.,1.); vec3 x2=c*c,x4=x2*x2; c=15.5*x4*x2-40.14*x4*c+31.96*x4-6.868*x2*c+.4298*x2+.1191*c-.00232; 
     float l=dot(c,vec3(.2126,.7152,.0722)); c=pow(max(c,0.),vec3(mix(1.,1.22,uL))); c=mix(vec3(l),c,mix(1.,1.18,uL)); return clamp(b*c,0.,1.); }
   float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
-  void main(){ float sx=vUv.x+(vUv.y-.5)*uTilt; uL=uLens*smoothstep(-.0012,.0012,uCut.x-sx); vec2 q=vUv-.5; float r=dot(q,q); vec2 o=q*r*.010*uL; vec3 c=vec3(texture2D(tDiffuse,vUv-o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv+o).b);
-    c*=mix(1.,uExp,smoothstep(-.0012,.0012,uCut.y-sx)); c=agx(c); c*=mix(vec3(1.),uCool,uL); c*=1.-uL*.62*smoothstep(.08,.75,r*1.5); c+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)*(.010+.022*uL); c=mix(c,uBack,uBlank); for(int i=0;i<7;i++){ float e=uSeam[i]-sx; c=mix(c,uSeamC,exp(-abs(e)*uRes.x*.9)*step(-.02,uSeam[i])*step(uSeam[i],1.02)*(1.-uBlank)); } gl_FragColor=vec4(c,1.); }`,
+  void main(){ float sx=vUv.x+(vUv.y-.5)*uTilt; uL=uLens*smoothstep(-.0012,.0012,uCut.x-sx); vec2 q=vUv-.5; float r=dot(q,q); vec2 o=q*r*uFringe*uL; vec3 c=texture2D(tDiffuse,vUv).rgb; if(uFringe>0.) c.rb=vec2(texture2D(tDiffuse,vUv-o).r,texture2D(tDiffuse,vUv+o).b); if(uGlow>0.) c+=texture2D(tGlow,vUv).rgb;
+    c*=mix(1.,uExp,smoothstep(-.0012,.0012,uCut.y-sx)); c=agx(c); c*=mix(vec3(1.),uCool,uL); c*=1.-uL*.62*smoothstep(.08,.75,r*1.5); if(uGrain>0.) c+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)*uGrain*uL; c=mix(c,uBack,uBlank); for(int i=0;i<7;i++){ float e=uSeam[i]-sx; c=mix(c,uSeamC,exp(-abs(e)*uRes.x*.9)*step(-.02,uSeam[i])*step(uSeam[i],1.02)*(1.-uBlank)); } gl_FragColor=vec4(c,1.); }`,
 };
 
+// Last step, at the real resolution of the screen: smooth the stair-steps, then give the edges back their bite.
+// The scene may be drawn smaller than the screen; this is what keeps it crisp. No moving noise anywhere.
+const SHARP = {
+  uniforms: { tDiffuse: { value: null }, uPx: { value: new THREE.Vector2(1, 1) }, uSharp: { value: .5 } }, vertexShader: FINAL.vertexShader,
+  fragmentShader: /* glsl */`uniform sampler2D tDiffuse; uniform vec2 uPx; uniform float uSharp; varying vec2 vUv;
+  vec3 s(vec2 p){ return texture2D(tDiffuse,p).rgb; } float l(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
+  void main(){ vec2 p=uPx; vec3 m=s(vUv); float nw=l(s(vUv+vec2(-.5,.5)*p)),ne=l(s(vUv+vec2(.5,.5)*p)),sw=l(s(vUv+vec2(-.5,-.5)*p)),se=l(s(vUv+vec2(.5,-.5)*p)),lm=l(m), a=min(lm,min(min(nw,ne),min(sw,se))), b=max(lm,max(max(nw,ne),max(sw,se))); vec3 c=m;
+    if(b-a>max(.035,b*.11)){ vec2 d=vec2((sw+se)-(nw+ne),(nw+sw)-(ne+se)); float k=1./(min(abs(d.x),abs(d.y))+max((nw+ne+sw+se)*.03125,.0078)); d=clamp(d*k,-6.,6.)*p; vec3 x=.5*(s(vUv+d*(1./3.-.5))+s(vUv+d*(2./3.-.5))), y=x*.5+.25*(s(vUv-d*.5)+s(vUv+d*.5)); float q=l(y); c=(q<a||q>b)?x:y; }
+    vec3 n=s(vUv+vec2(0.,p.y)),o=s(vUv-vec2(0.,p.y)),e=s(vUv+vec2(p.x,0.)),w=s(vUv-vec2(p.x,0.)), lo=min(c,min(min(n,o),min(e,w))), hi=max(c,max(max(n,o),max(e,w))), am=sqrt(clamp(min(lo,1.-hi)/max(hi,vec3(1e-3)),0.,1.)), g=-am*mix(.125,.2,uSharp)*step(.001,uSharp); c=clamp((c+(n+o+e+w)*g)/(1.+4.*g),lo,hi);
+    float i=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); gl_FragColor=vec4(c+(i-.5)/255.,1.); }`,   // the last term only hides banding: it never moves, and it is under one step of colour
+};
+// What to give up when a machine struggles, in this order: edge samples first, resolution last.
+const LADDER = [[4, 1], [2, 1], [2, .87], [2, .76], [2, .66], [0, .58], [0, .5]];
+
 /** Renderer, post chain, adaptive resolution and clock. One canvas, any number of worlds.
-    A world is { scene, camera, update(t, dt, coats, pointer), look?: {bloom, threshold, exposure, tint} }. */
+    A world is { scene, camera, update(t, dt, coats, pointer), warm?(), look?: {bloom, threshold, exposure, tint, sharp, grain, fringe} }. */
 export class Stage {
-  constructor(canvas, { maxDpr = 1.75, low = matchMedia('(pointer: coarse)').matches && innerWidth < 1100, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
-    this.canvas = canvas; this.reduced = reduced; this.shared = makeShared(); this.coats = Object.fromEntries(COATS.map((c) => [c, 1])); this.maxDpr = Math.min(devicePixelRatio || 1, maxDpr); this.low = low; this.scale = 1;
+  constructor(canvas, { maxDpr = 1.75, floor = .5, low = matchMedia('(pointer: coarse)').matches && innerWidth < 1100, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+    this.canvas = canvas; this.reduced = reduced; this.shared = makeShared(); this.coats = Object.fromEntries(COATS.map((c) => [c, 1])); this.maxDpr = Math.min(devicePixelRatio || 1, maxDpr); this.low = low; this.scale = 1; this.samples = 4; this.rung = 0; this.floor = floor;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
     this.renderer.toneMapping = THREE.NoToneMapping; this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap; this.renderer.info.autoReset = false;
-    const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 });
-    this.composer = new EffectComposer(this.renderer, rt); this.pass = new RenderPass(new THREE.Scene(), new THREE.PerspectiveCamera()); this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .5, .7, 1); this.final = new ShaderPass(FINAL);
-    this.composer.addPass(this.pass); this.composer.addPass(this.bloom); this.composer.addPass(this.final);
+    this.frame = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); this.flat = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), .5, .7, 1); this.final = new ShaderPass(FINAL); this.sharp = new ShaderPass(SHARP); this.sharp.renderToScreen = true;
     this.pointer = { x: 0, y: 0, sx: 0, sy: 0, down: false, px: -1e4, py: -1e4 }; this.time = 0; this.ms = 16; this.frames = 0; this.lost = false; this.onframe = null;
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; }); canvas.addEventListener('webglcontextrestored', () => { this.lost = false; this.resize(); });
     addEventListener('pointermove', (e) => { const p = this.pointer; p.px = e.clientX; p.py = e.clientY; p.x = e.clientX / innerWidth * 2 - 1; p.y = 1 - e.clientY / innerHeight * 2; }, { passive: true });
     addEventListener('resize', () => this.resize()); this.resize();
   }
   resize() {
-    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight, d = this.maxDpr * this.scale; this.w = w; this.h = h; this.dpr = d;
-    this.renderer.setPixelRatio(d); this.renderer.setSize(w, h, false); this.composer.setPixelRatio(d); this.composer.setSize(w, h); this.shared.acRes.value.set(w * d, h * d); this.final.uniforms.uRes.value.set(w * d, h * d);
+    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight, d = this.maxDpr * this.scale, W = Math.max(2, Math.floor(w * d)), H = Math.max(2, Math.floor(h * d)); this.w = w; this.h = h; this.dpr = d;
+    this.renderer.setPixelRatio(this.maxDpr); this.renderer.setSize(w, h, false); if (this.frame.samples !== this.samples) { this.frame.samples = this.samples; this.frame.dispose(); } this.frame.setSize(W, H); this.flat.setSize(W, H); this.bloom.setSize(W, H);
+    this.shared.acRes.value.set(W, H); this.final.uniforms.uRes.value.set(W, H); this.sharp.uniforms.uPx.value.set(1 / W, 1 / H);
   }
   /** level: 0 (clay) to 7 (every coat on). */
   setCoats(level) { COATS.forEach((c, i) => { const v = smooth(0, 1, level - i); this.coats[c] = v; this.shared['c_' + c].value = v; }); }
@@ -132,10 +145,12 @@ export class Stage {
   setLens(x, y, radius) { this.shared.acLens.value.set(x * this.dpr, (this.h - y) * this.dpr, radius * this.dpr); }
   use(world) { this.world = world; return this; }
   /** Compile a world in the background before showing it. Same target as the real render, or everything would be compiled twice. */
-  async prepare(world) { const r = this.renderer, c = world.camera; world.apply?.(this.shared); c.updateProjectionMatrix(); r.setRenderTarget(this.composer.readBuffer); const job = r.compileAsync(world.scene, c); r.setRenderTarget(null); await job; return world; }
+  async prepare(world) { const r = this.renderer, c = world.camera; await world.warm?.(); world.apply?.(this.shared); c.updateProjectionMatrix(); r.setRenderTarget(this.frame); const job = r.compileAsync(world.scene, c); r.setRenderTarget(null); await job; const was = this.world, t = this.time; this.world = world; try { this.pass(0); } finally { this.world = was; this.time = t; } return world; }
   /** Freeze the clock at any second, so scripts/check.mjs can photograph the same frame twice. */
   testable() { window.__afterclay = { stage: this, world: this.world, seek: (t) => { this.stop(); this.locked = true; this.scale = 1; this.resize(); for (let i = 0; i < 6; i++) { this.time = t; this.render(.0001); } return this.renderer.info.render; } }; const q = new URLSearchParams(location.search); if (q.has('layers')) this.peel(7 - +q.get('layers'), 1); if (q.has('slices')) this.slices(); document.documentElement.dataset.ready = '1'; return this; }
-  render(dt) {
+  render(dt) { this.pass(dt, true); }
+  /** show false: draws everything except the last step, so the first visible frame has nothing left to upload. */
+  pass(dt, show) {
     const W = this.world; if (!W || this.lost) return; const p = this.pointer, k = 1 - Math.exp(-dt * 5); p.sx += (p.x - p.sx) * k; p.sy += (p.y - p.sy) * k;
     this.time += dt * (this.reduced ? 0 : this.coats.motion); this.shared.acTime.value = this.time;
     const c = W.camera, wide = this.w / this.h > 1.05, sx = wide ? (this.shift?.x ?? 0) : 0, sy = wide ? 0 : (this.shift?.y ?? 0);   // shift: leave room for text without touching the scene
@@ -145,7 +160,16 @@ export class Stage {
     this.bloom.strength = (L.bloom ?? .4) * this.coats.lens * real; this.bloom.threshold = L.threshold ?? 1; this.bloom.enabled = this.bloom.strength > .01;
     f.uLens.value = this.coats.lens * this.shared.acReveal.value; this.shared.acExp.value = f.uExp.value = lerp(1, L.exposure ?? 1, this.coats.light); f.uT.value = this.reduced ? 0 : performance.now() / 1000 % 10; if (L.tint) f.uCool.value.set(...L.tint); else f.uCool.value.set(1, 1, 1);
     { const u = this.shared, q = u.acCut.value; f.uCut.value.set(q[6], q[2]); f.uTilt.value = u.acTilt.value; for (let i = 0; i < 7; i++) f.uSeam.value[i] = q[i] > 1.5 || i === 5 ? -9 : q[i]; this.bloom.strength *= clamp(q[6]); if (q[6] <= 0) this.bloom.enabled = false; }
-    this.pass.scene = W.scene; this.pass.camera = c; this.renderer.info.reset(); this.composer.render(dt);
+    f.uGrain.value = L.grain ?? 0; f.uFringe.value = L.fringe ?? 0; this.sharp.uniforms.uSharp.value = L.sharp ?? .5;
+    const r = this.renderer; r.info.reset(); r.setRenderTarget(this.frame); r.clear(); r.render(W.scene, c); f.uGlow.value = this.bloom.enabled ? 1 : 0; if (this.bloom.enabled) f.tGlow.value = this.glow(this.frame.texture);
+    this.final.render(r, this.flat, this.frame); if (show) this.sharp.render(r, null, this.flat);
+  }
+  /** Bloom, kept apart from the scene: adding it back into the smoothed picture would smooth the whole picture a second time. */
+  glow(src) {
+    const b = this.bloom, r = this.renderer, q = b._fsQuad, auto = r.autoClear, draw = (m, to) => { q.material = m; r.setRenderTarget(to); r.clear(); q.render(r); }; r.autoClear = false;
+    b.highPassUniforms.tDiffuse.value = src; b.highPassUniforms.luminosityThreshold.value = b.threshold; draw(b.materialHighPassFilter, b.renderTargetBright); let from = b.renderTargetBright;
+    for (let i = 0; i < b.nMips; i++) { const m = b.separableBlurMaterials[i], u = m.uniforms, X = b.renderTargetsHorizontal[i], Y = b.renderTargetsVertical[i]; u.colorTexture.value = from.texture; u.direction.value = UnrealBloomPass.BlurDirectionX; draw(m, X); u.colorTexture.value = X.texture; u.direction.value = UnrealBloomPass.BlurDirectionY; draw(m, Y); from = Y; }
+    const u = b.compositeMaterial.uniforms; u.bloomStrength.value = b.strength; u.bloomRadius.value = b.radius; u.bloomTintColors.value = b.bloomTintColors; draw(b.compositeMaterial, b.renderTargetsHorizontal[0]); r.autoClear = auto; return b.renderTargetsHorizontal[0].texture;
   }
   start() {
     let last = performance.now(), acc = 0, n = 0; const loop = (now) => { this.raf = requestAnimationFrame(loop); if (document.hidden) { last = now; return; }
@@ -153,8 +177,14 @@ export class Stage {
       if (raw < 200) { acc += raw; n++; } if (n === 45) { this.ms = acc / n; acc = n = 0; this.govern(); } };
     this.raf = requestAnimationFrame(loop);
   }
-  /** Drops resolution when the machine struggles, raises it back when there is room. */
-  govern() { const s = this.scale; if (this.locked) return; if (this.ms > 24 && s > .5) this.scale = Math.max(.5, s * .85); else if (this.ms < 17.5 && s < 1 && ++this.easy > 4) { this.scale = Math.min(1, s * 1.1); this.easy = 0; } if (this.ms > 17.5) this.easy = 0; if (s !== this.scale) this.resize(); }
+  /** Gives up edge samples, then resolution, when the machine struggles. Climbs back when there is room, but never retries a step that failed twice. */
+  govern() {
+    if (this.locked) return; const i = this.rung, fails = (this.fails ??= {}); let to = i;
+    if (this.ms > 24 && i < LADDER.length - 1 && LADDER[i + 1][1] >= this.floor) { fails[i] = (fails[i] || 0) + 1; to = i + (this.ms > 40 ? 2 : 1); this.easy = 0; while (to > i + 1 && (!LADDER[to] || LADDER[to][1] < this.floor)) to--; }
+    else if (this.ms < 17.5) { if (i && ++this.easy > 4 && (fails[i - 1] || 0) < 2) { to = i - 1; this.easy = 0; } } else this.easy = 0;
+    if (to !== i) this.climb(to);
+  }
+  climb(rung) { this.rung = rung; [this.samples, this.scale] = LADDER[rung]; this.resize(); }
   easy = 0;
   stop() { cancelAnimationFrame(this.raf); }
 }

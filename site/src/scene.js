@@ -23,7 +23,7 @@ void main(){
     float m=smoothstep(-soft,soft,mix(-soft,1.+soft,uK)-f); c=mix(a,texture2D(B,t).rgb,m); if(uKind==0) left=1.-m;
   }
   float mist=n2(vec2(q.x*3.2-uT*.045,q.y*2.4+uT*.012))*.6+n2(vec2(q.x*7.-uT*.08,q.y*5.))*.4; c+=vec3(.62,.60,.50)*(mist-.48)*.20*smoothstep(3.,22.,z)*uAir*(uKind==1&&uK>0.?1.-uK:1.);
-  vec2 e=u-.5; float L=uLens*left; c*=1.-L*.44*smoothstep(.10,.62,dot(e,e)*1.25); c+=(h(gl_FragCoord.xy+fract(uT)*61.)-.5)*(.012+.024*L); gl_FragColor=vec4(c,1.); }`;
+  vec2 e=u-.5; float L=uLens*left; c*=1.-L*.44*smoothstep(.10,.62,dot(e,e)*1.25); c+=(h(gl_FragCoord.xy+0.)-.5)*(1./255.); gl_FragColor=vec4(c,1.); }`;
 const PV = `attribute vec4 a; uniform float uT; uniform vec2 uRes,uCam; varying float v; void main(){ vec3 p=fract(a.xyz+vec3(uT*.006*(.4+a.w),uT*.004*(a.w-.35),0.)); float z=.6+a.z*2.4; vec2 q=(p.xy*2.-1.)*1.15-uCam*(9./z); float r=(1.2+3.2*a.w*a.w)/z; gl_Position=vec4(q,0.,1.); gl_PointSize=max(1.5,r*uRes.y*.0021); v=(.10+.55*fract(a.w*17.))*(.5+.5*sin(uT*.8+a.x*40.))*smoothstep(1.15,.5,abs(q.x)); }`;
 const PF = 'precision mediump float; varying float v; uniform float uA; void main(){ float d=length(gl_PointCoord-.5)*2.; gl_FragColor=vec4(vec3(1.,.96,.84)*v*uA*pow(max(1.-d,0.),1.6),0.); }';
 export const STATES = [0, 1, 1, 3, 4, 5, 6, 7], KIND = [0, -1, 1, 2, 3, 4, 5];   // KIND -1: motion, nothing changes but the wind

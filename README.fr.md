@@ -5,7 +5,7 @@
 **Un skill qui apprend à votre agent IA à construire des scènes 3D qui ont l'air vraies.**
 Il part d'une argile grise et ajoute une couche à la fois. Gratuit et open source.
 
-**[Voir en direct](https://pleondev.github.io/afterclay/)** · [English](README.md) · [Exemples](docs/examples.fr.md)
+**[Voir en direct](https://pleondev.github.io/afterclay/fr/)** · [English](README.md) · [Exemples](docs/examples.fr.md)
 
 ```bash
 npx skills add pleondev/afterclay

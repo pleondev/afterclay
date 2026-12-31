@@ -37,7 +37,9 @@ export function createWorld(stage) {
 - Keep live scenes in sections of their own. Run them in a worker with `OffscreenCanvas`, start them when the scroll rests, stop them when they leave the screen. On phones, start on a tap.
 - Measure positions on resize, never while scrolling. Change one state into the next with one wide, soft wave. Hard seams and many fronts at once look like a bug.
 
-Heavy scene? `await stage.prepare(world)` compiles it in the background while a still picture is shown.
+Heavy scene? `await stage.prepare(world)` compiles it in the background and draws it once out of sight, while a still picture is shown. If the world bakes something, give it `warm()`: `prepare` waits for it. Show a moving sign after 150 ms, then fade from the picture to the scene: never cut.
+
+**Sharp picture.** The kit draws, sharpens and enlarges to the real pixels of the screen. When a device struggles it gives up smoothing first, resolution last. `look` also takes `sharp` (default is fine), `grain` and `fringe` (both 0: they look like a bad video). `new Stage(canvas, { floor: .66 })` sets the lowest resolution allowed.
 
 Showing the layers: `stage.peel(p)` removes them one by one (0 all on, 7 drawing), `stage.slices()` shows all states side by side, `stage.setCoats(n)` switches them globally. In the address bar, with `testable()`: `?layers=0..7`, `?slices`.
 

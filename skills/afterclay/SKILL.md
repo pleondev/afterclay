@@ -3,7 +3,7 @@ name: afterclay
 description: Build realistic 3D scenes in code, one layer at a time, from grey clay to real. Uses three.js for websites, apps and games, or Blender Cycles for images and films. Use whenever someone wants realistic, photorealistic or cinematic 3D, a 3D hero or scroll scene, a product viewer, a small 3D game or world, water, rain, forest, city, vehicle, object, a Blender render or animation, or says their 3D looks fake, flat, plastic or like a video game. Also for pausing, resuming or following a render. French triggers - rendu 3D, scène 3D réaliste, photoréaliste, 3D pour mon site, jeu 3D, animation Blender, objet en 3D, ma 3D fait fausse, mettre le rendu en pause. Not for flat 2D illustration, charts or CAD parts to manufacture.
 license: Apache-2.0
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Afterclay

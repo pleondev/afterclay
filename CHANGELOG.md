@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0 (2026-12-31)
+- Sharper pictures: new last step in the kit (edges, sharpening, true screen resolution). When a device struggles, smoothing goes first and resolution last.
+- No more moving grain, black dots in the grass or shimmering on fine detail.
+- The night street draws half as many triangles. Scenes are prepared out of sight, with the turning mark as a loading sign, then fade in.
+- The site speaks French, at its own address, with a button to switch.
+- Pages describe themselves to search engines and AI assistants: site map, structured data, `llms.txt`.
+
 ## 1.1.0 (2026-12-31)
 - New logo: a real 3D object, rendered in Blender by `site/brand/mark.py`.
 - The site scrolls at full speed: the forest is now a picture with depth, drawn as one rectangle, and the playable scenes run in a worker.

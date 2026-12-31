@@ -23,7 +23,10 @@ Find the row, note the layer, fix it there.
 | Rain is confetti | 6 Motion | Thinner, longer, more drops, lit only near lamps, soft ends |
 | Everything sways together | 6 Motion | Phase from position, two frequencies, gusts that travel |
 | Glow everywhere | 7 Lens | Raise the threshold, halve the strength. Only true light sources should bloom |
-| Black dots or dashes | any | NaN in a shader: protect every `pow`, `sqrt`, `log` with `max(x, 0.)` |
+| Black dots or dashes | any | NaN in a shader: protect every `pow`, `sqrt`, `log` with `max(x, 0.)`. Clamp varyings too (`clamp(vT, 0., 1.)`): at the edge of a blade or a leaf they go a little past their ends |
+| Crackles like an old video | 7 Lens | Moving grain. Leave `look.grain` at 0, and hide banding with a dither that stays still |
+| Fine detail sparkles or draws a grid | 2 Matter | It is thinner than a pixel. Fade it out with its size on screen: `1.-smoothstep(.2,.6,fwidth(x))`. Put fine lines in the colour, not in `acH` |
+| Soft, out of focus picture | 7 Lens | The resolution was lowered to keep up. Remove triangles far away first, and set `floor` so it never drops below what still looks sharp |
 | White sparkles (Blender) | 7 Lens | `sample_clamp_direct = 8`, more samples, no caustics |
 
 Still wrong after three tries? Take the picture back to clay (`?layers=1`, or `--clay`). It is usually layer 1.
