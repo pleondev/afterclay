@@ -32,6 +32,8 @@ export function createWorld(stage) {
 | `makeRain(shared, …)` | Streaked drops that catch the lights you describe |
 | `acNoise, acFbm, acHash` | Noise, already available in every fragment shader |
 
+Heavy scene? `await stage.prepare(world)` compiles it in the background while a still picture is shown.
+
 Showing the layers: `stage.peel(p)` removes them one by one (0 all on, 7 drawing), `stage.slices()` shows all states side by side, `stage.setCoats(n)` switches them globally. In the address bar, with `testable()`: `?layers=0..7`, `?slices`.
 
 ## Recipes that work

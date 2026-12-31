@@ -42,7 +42,7 @@ function fronts(p) { const a = smooth(0, FAN, p), b = smooth(OPEN, OPEN + .07, p
 const view = $('#view'), poster = $('#poster'), worlds = {}; let current = null, busy = null, mode = 'forest', level = 0, target = 0, visible = true;
 try { stage = new Stage($('#c')); stage.shared.acTilt.value = .12; } catch { stage = null; }
 const wideNow = () => innerWidth / innerHeight > 1.05;
-async function get(name) { if (worlds[name]) return worlds[name]; const w = (await (await LOAD[name]())(stage)); try { stage.pass.scene = w.scene; w.apply?.(stage.shared); await stage.renderer.compileAsync(w.scene, w.camera); } catch {} return (worlds[name] = w); }
+async function get(name) { if (worlds[name]) return worlds[name]; const w = (await (await LOAD[name]())(stage)); try { await stage.prepare(w); } catch {} return (worlds[name] = w); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), W = [
   { id: 'storm', t: 'Storm', h: 'A trawler, a lighthouse and a sea that lifts the hull. Move the pointer to look around.' }, { id: 'rain', t: 'Night drive', h: 'Hold the arrow keys: left and right to steer, up to speed up, down to brake.' }, { id: 'watch', t: 'Watch', h: 'It tells your real time. Drag to turn it.' }, { id: 'meadow', t: 'Meadow', h: 'A hundred thousand blades of grass. Move the pointer through them.' }, { id: 'teapot', t: 'Teapot', h: 'Made by following the skill from an empty folder, in two rounds. Steam included.' }, { id: 'forest', t: 'Forest', h: 'The clay fox again. This time you hold the layers.' }];
 let pick = 'storm', tried = {};

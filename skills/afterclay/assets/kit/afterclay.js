@@ -131,6 +131,8 @@ export class Stage {
   slices() { const cut = this.shared.acCut.value; this.fronts = COATS.map((_, i) => (cut[i] = (7 - i) / 8)); return this.fronts; }
   setLens(x, y, radius) { this.shared.acLens.value.set(x * this.dpr, (this.h - y) * this.dpr, radius * this.dpr); }
   use(world) { this.world = world; return this; }
+  /** Compile a world in the background before showing it. Same target as the real render, or everything would be compiled twice. */
+  async prepare(world) { const r = this.renderer, c = world.camera; world.apply?.(this.shared); c.updateProjectionMatrix(); r.setRenderTarget(this.composer.readBuffer); const job = r.compileAsync(world.scene, c); r.setRenderTarget(null); await job; return world; }
   /** Freeze the clock at any second, so scripts/check.mjs can photograph the same frame twice. */
   testable() { window.__afterclay = { stage: this, world: this.world, seek: (t) => { this.stop(); this.locked = true; this.scale = 1; this.resize(); for (let i = 0; i < 6; i++) { this.time = t; this.render(.0001); } return this.renderer.info.render; } }; const q = new URLSearchParams(location.search); if (q.has('layers')) this.peel(7 - +q.get('layers'), 1); if (q.has('slices')) this.slices(); document.documentElement.dataset.ready = '1'; return this; }
   render(dt) {
